@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MemeGen</title>
+    <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+
+    <header>
+        <nav class="navbar">
+            <span class="logo">MemeGen</span>
+            <div class="nav-links" id="nav-links">
+                <a class="nav-link active" data-section="gallery" onclick="showSection('gallery')">Gallery</a>
+                <a class="nav-link" data-section="memes" onclick="showSection('memes')">Memes</a>
+                <a class="nav-link" data-section="about" onclick="showSection('about')">About</a>
+            </div>
+            <button class="hamburger" id="hamburger-btn" onclick="toggleNav()">&#9776;</button>
+        </nav>
+    </header>
+
+    <main>
+
+        <!-- GALLERY SECTION -->
+        <section id="gallery-section" class="section">
+            <div class="gallery-top">
+                <div class="search-wrap">
+                    <input type="text" id="search-input" placeholder="Search" oninput="onSearch(this.value)" autocomplete="off">
+                    <span class="search-icon">
+                        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="22" y2="22"/></svg>
+                    </span>
+                </div>
+                <div class="keywords-bar">
+                    <div class="keywords-list" id="keywords-list"></div>
+                    <button class="more-btn" id="more-btn" onclick="onToggleMoreKeywords(this)">More</button>
+                </div>
+            </div>
+            <div class="gallery-grid" id="gallery-grid"></div>
+        </section>
+
+        <!-- EDITOR SECTION -->
+        <section id="editor-section" class="section hidden">
+            <div class="editor-layout">
+
+                <div class="canvas-outer-wrap" id="canvas-outer-wrap">
+                    <canvas id="meme-canvas"></canvas>
+                </div>
+
+                <div class="controls-wrap">
+                    <input type="text" id="line-input" class="line-input" placeholder="Add text here..." oninput="onLineTxtChange(this.value)" autocomplete="off">
+
+                    <!-- Row: switch / add / delete -->
+                    <div class="ctrl-group">
+                        <button class="ctrl-btn switch-btn" onclick="onSwitchLine()" title="Switch line">
+                            <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/><line x1="12" y1="5" x2="12" y2="19"/><polyline points="5 12 12 5 19 12" style="transform:translateY(-14px) translateX(0px)"/></svg>
+                        </button>
+                        <button class="ctrl-btn add-btn" onclick="onAddLine()" title="Add line">+</button>
+                        <button class="ctrl-btn delete-btn" onclick="onDeleteLine()" title="Delete line">
+                            <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+                        </button>
+                    </div>
+
+                    <!-- Row: font size + alignment -->
+                    <div class="ctrl-group">
+                        <button class="ctrl-btn" onclick="onFontSizeChange(2)" title="Increase font size">A<sup>+</sup></button>
+                        <button class="ctrl-btn" onclick="onFontSizeChange(-2)" title="Decrease font size">A<sup>-</sup></button>
+                        <button class="ctrl-btn align-btn" id="align-left" onclick="onAlignChange('left')" title="Align left">
+                            <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="3" y1="18" x2="18" y2="18"/></svg>
+                        </button>
+                        <button class="ctrl-btn align-btn" id="align-center" onclick="onAlignChange('center')" title="Align center">
+                            <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="6" y1="12" x2="18" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+                        </button>
+                        <button class="ctrl-btn align-btn" id="align-right" onclick="onAlignChange('right')" title="Align right">
+                            <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="9" y1="12" x2="21" y2="12"/><line x1="6" y1="18" x2="21" y2="18"/></svg>
+                        </button>
+                    </div>
+
+                    <!-- Row: font / stroke / color -->
+                    <div class="ctrl-group">
+                        <select id="font-select" onchange="onFontChange(this.value)">
+                            <option value="Impact">IMPACT</option>
+                            <option value="Arial">Arial</option>
+                            <option value="Comic Sans MS">Comic Sans</option>
+                            <option value="Georgia">Georgia</option>
+                            <option value="Times New Roman">Times New Roman</option>
+                            <option value="Courier New">Courier New</option>
+                        </select>
+                        <label class="ctrl-btn stroke-label" title="Stroke color">
+                            S
+                            <input type="color" id="stroke-picker" value="#000000" onchange="onStrokeColorChange(this.value)">
+                        </label>
+                        <label class="ctrl-btn color-label" title="Font color">
+                            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93V18a1 1 0 012 0v1.93A8.001 8.001 0 0012 4a8 8 0 000 16z" fill="currentColor"/><circle cx="12" cy="12" r="4" fill="currentColor"/></svg>
+                            <input type="color" id="color-picker" value="#ffffff" onchange="onColorChange(this.value)">
+                        </label>
+                    </div>
+
+                    <!-- Row: move up/down -->
+                    <div class="ctrl-group move-group">
+                        <button class="ctrl-btn" onclick="onMoveLine(-1)" title="Move line up">&#8593;</button>
+                        <button class="ctrl-btn" onclick="onMoveLine(1)" title="Move line down">&#8595;</button>
+                    </div>
+
+                    <!-- Stickers carousel -->
+                    <div class="stickers-row">
+                        <button class="sticker-nav" onclick="scrollStickers(-1)">&#8249;</button>
+                        <div class="stickers-list" id="stickers-list"></div>
+                        <button class="sticker-nav" onclick="scrollStickers(1)">&#8250;</button>
+                    </div>
+
+                    <!-- Save / Share / Download -->
+                    <div class="action-btns">
+                        <button class="save-btn" onclick="onSaveToMemes()">
+                            <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                            Save
+                        </button>
+                        <button class="share-btn" onclick="onShareMeme()">
+                            <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                            Share
+                        </button>
+                        <button class="download-btn" onclick="onDownload()">
+                            <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                            Download
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MEMES SECTION (saved) -->
+        <section id="memes-section" class="section hidden">
+            <p class="empty-msg" id="memes-empty">No saved memes yet. Create a meme and click "Save to Memes"!</p>
+            <div class="gallery-grid" id="saved-grid"></div>
+        </section>
+
+        <!-- ABOUT SECTION -->
+        <section id="about-section" class="section hidden">
+            <div class="about-wrap">
+                <h2>About MemeGen</h2>
+                <p>The ultimate meme generator. Pick an image, add text, add stickers, and share your creation with the world.</p>
+                <p>Built with pure HTML, CSS and JavaScript &mdash; no frameworks, no libraries, just code.</p>
+                <div class="about-steps">
+                    <div class="about-step"><span>1</span><p>Pick an image from the gallery</p></div>
+                    <div class="about-step"><span>2</span><p>Add &amp; style your text</p></div>
+                    <div class="about-step"><span>3</span><p>Download &amp; share</p></div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ── MEME VIEWER OVERLAY ── -->
+    <div id="viewer-overlay" class="viewer-overlay hidden" onclick="closeMemeViewer()">
+        <div class="viewer-box" onclick="event.stopPropagation()">
+            <button class="viewer-close" onclick="closeMemeViewer()">&#10005;</button>
+            <img id="viewer-img" src="" alt="meme">
+            <div class="viewer-actions">
+                <button class="share-btn" onclick="onViewerShare()">
+                    <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                    Share
+                </button>
+                <button class="download-btn" onclick="onViewerDownload()">
+                    <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    Download
+                </button>
+                <button class="viewer-edit-btn" onclick="onViewerEdit()">
+                    <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                    Edit
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/meme-service.js"></script>
+    <script src="js/gallery-controller.js"></script>
+    <script src="js/meme-controller.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
